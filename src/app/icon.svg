@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="sp-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F766E" />
+      <stop offset="100%" stop-color="#0D9488" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#sp-grad)" />
+  <!-- Isometric Stock Box Base -->
+  <path d="M32 14L49 23.5V41.5L32 51L15 41.5V23.5L32 14Z" fill="#0F172A" fill-opacity="0.22" stroke="#CCFBF1" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M15 23.5L32 33L49 23.5" stroke="#99F6E4" stroke-width="2.2" stroke-linejoin="round" />
+  <path d="M32 33V51" stroke="#99F6E4" stroke-width="2.2" stroke-linecap="round" />
+  <!-- Upward Pilot / Profit Arrow -->
+  <path d="M23 39L30.5 31.5L35 36L43 27" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M37.5 27H43V32.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
