@@ -31,7 +31,8 @@ export default function DashboardPage() {
   const [nowMs, setNowMs] = useState<number | null>(null);
 
   useEffect(() => {
-    setNowMs(Date.now());
+    const raf = requestAnimationFrame(() => setNowMs(Date.now()));
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   const completedSales = useMemo(() => {

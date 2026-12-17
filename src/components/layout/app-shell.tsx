@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -26,8 +26,6 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { createClient } from "@/lib/supabase/client";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { StockPilotLogo } from "@/components/brand/logo";
 import { Badge } from "@/components/ui/badge";
 import { useStore } from "@/components/providers/store-provider";
@@ -81,15 +79,17 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { state, setRole, signOutSession, isDemoMode } = useStore();
+  const { state, setRole, signOutSession, isDemoMode, isHydrated, hasBusiness } = useStore();
   const [moreOpen, setMoreOpen] = useState(false);
 
-  async function handleSignOut() {
-    if (isSupabaseConfigured()) {
-      const supabase = createClient();
-      await supabase.auth.signOut();
+  useEffect(() => {
+    if (!isDemoMode && isHydrated && !hasBusiness && pathname !== "/onboarding") {
+      router.replace("/onboarding");
     }
-    signOutSession();
+  }, [isDemoMode, isHydrated, hasBusiness, pathname, router]);
+
+  async function handleSignOut() {
+    await signOutSession();
     toast.success("Signed out");
     router.push("/login");
   }

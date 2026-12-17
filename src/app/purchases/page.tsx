@@ -22,25 +22,29 @@ export default function PurchasesPage() {
   const [paymentStatus, setPaymentStatus] = useState<"paid" | "partly_paid" | "unpaid">("paid");
   const [receiveNow, setReceiveNow] = useState(true);
 
-  function handleCreate(e: React.FormEvent) {
+  async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     if (!productId) return;
     const qty = Math.max(1, parseInt(quantity, 10) || 1);
     const costKobo = nairaToKobo(unitCostNaira || "0");
-    createPurchase({
-      supplierId: supplierId || null,
-      referenceNo: "",
-      items: [{ productId, quantity: qty, unitCostKobo: costKobo }],
-      receiveNow,
-      paymentStatus,
-      amountPaidKobo: paymentStatus === "paid" ? qty * costKobo : 0,
-    });
-    toast.success(
-      receiveNow
-        ? "Goods received! Stock & weighted-average cost updated."
-        : "Purchase order recorded (stock unchanged until received)."
-    );
-    setShowNew(false);
+    try {
+      await createPurchase({
+        supplierId: supplierId || null,
+        referenceNo: "",
+        items: [{ productId, quantity: qty, unitCostKobo: costKobo }],
+        receiveNow,
+        paymentStatus,
+        amountPaidKobo: paymentStatus === "paid" ? qty * costKobo : 0,
+      });
+      toast.success(
+        receiveNow
+          ? "Goods received! Stock & weighted-average cost updated."
+          : "Purchase order recorded (stock unchanged until received)."
+      );
+      setShowNew(false);
+    } catch (err) {
+      toast.error((err as Error).message || "Could not save purchase");
+    }
   }
 
   return (
@@ -170,9 +174,13 @@ export default function PurchasesPage() {
                       {pur.status === "ordered" && (
                         <Button
                           size="sm"
-                          onClick={() => {
-                            receivePurchase(pur.id);
-                            toast.success("Goods received! Stock & WAC updated.");
+                          onClick={async () => {
+                            try {
+                              await receivePurchase(pur.id);
+                              toast.success("Goods received! Stock & WAC updated.");
+                            } catch (err) {
+                              toast.error((err as Error).message || "Could not receive stock");
+                            }
                           }}
                         >
                           <CheckCircle2 className="h-4 w-4" />

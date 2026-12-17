@@ -57,7 +57,8 @@ export default function PosPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    setIdempotencyKey(crypto.randomUUID());
+    const raf = requestAnimationFrame(() => setIdempotencyKey(crypto.randomUUID()));
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   const categories = useMemo(() => {
@@ -146,7 +147,7 @@ export default function PosPage() {
     );
   }
 
-  function handleCheckout() {
+  async function handleCheckout() {
     if (cart.length === 0) {
       toast.error("Add at least one item to complete the sale");
       return;
@@ -164,7 +165,7 @@ export default function PosPage() {
             ? 0
             : nairaToKobo(amountPaidNaira || "0");
 
-      const sale = createSale({
+      const sale = await createSale({
         idempotencyKey: idempotencyKey || crypto.randomUUID(),
         items: cart.map((c) => ({
           productId: c.productId,

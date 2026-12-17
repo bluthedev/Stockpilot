@@ -19,20 +19,24 @@ export default function SuppliersPage() {
   const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
 
-  function handleAdd(e: React.FormEvent) {
+  async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
     const parsed = supplierSchema.safeParse({ name, phone, email, notes });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0]?.message || "Invalid supplier");
       return;
     }
-    addSupplier(parsed.data);
-    toast.success(`${parsed.data.name} added`);
-    setShowAdd(false);
-    setName("");
-    setPhone("");
-    setEmail("");
-    setNotes("");
+    try {
+      await addSupplier(parsed.data);
+      toast.success(`${parsed.data.name} added`);
+      setShowAdd(false);
+      setName("");
+      setPhone("");
+      setEmail("");
+      setNotes("");
+    } catch (err) {
+      toast.error((err as Error).message || "Could not add supplier");
+    }
   }
 
   return (

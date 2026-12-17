@@ -23,7 +23,7 @@ export default function SettingsPage() {
   );
   const [allowNegative, setAllowNegative] = useState(state.business.allow_negative_stock);
 
-  function handleSave(e: React.FormEvent) {
+  async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     const parsed = shopSettingsSchema.safeParse({
       name,
@@ -39,16 +39,20 @@ export default function SettingsPage() {
       return;
     }
 
-    updateBusiness({
-      name: parsed.data.name,
-      business_type: parsed.data.businessType,
-      phone: parsed.data.phone || null,
-      address: parsed.data.address || null,
-      receipt_footer: parsed.data.receiptFooter || null,
-      default_low_stock_threshold: parsed.data.defaultLowStockThreshold,
-      allow_negative_stock: parsed.data.allowNegativeStock,
-    });
-    toast.success("Business settings saved");
+    try {
+      await updateBusiness({
+        name: parsed.data.name,
+        business_type: parsed.data.businessType,
+        phone: parsed.data.phone || null,
+        address: parsed.data.address || null,
+        receipt_footer: parsed.data.receiptFooter || null,
+        default_low_stock_threshold: parsed.data.defaultLowStockThreshold,
+        allow_negative_stock: parsed.data.allowNegativeStock,
+      });
+      toast.success("Business settings saved");
+    } catch (err) {
+      toast.error((err as Error).message || "Could not save settings");
+    }
   }
 
   function handleExportAllData() {

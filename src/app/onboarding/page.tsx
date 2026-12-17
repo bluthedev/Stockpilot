@@ -14,15 +14,16 @@ import { businessOnboardingSchema } from "@/lib/validators";
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { state, updateBusiness, bulkImportProducts } = useStore();
+  const { state, bootstrapBusiness, bulkImportProducts } = useStore();
   const [step, setStep] = useState<1 | 2>(1);
+  const [saving, setSaving] = useState(false);
 
   const [name, setName] = useState(state.business.name);
   const [businessType, setBusinessType] = useState(state.business.business_type);
   const [openingDate, setOpeningDate] = useState(state.business.opening_date);
   const [csvText, setCsvText] = useState("");
 
-  function handleStep1(e: React.FormEvent) {
+  async function handleStep1(e: React.FormEvent) {
     e.preventDefault();
     const parsed = businessOnboardingSchema.safeParse({
       name,
@@ -34,15 +35,23 @@ export default function OnboardingPage() {
       toast.error(parsed.error.issues[0]?.message || "Check your shop details");
       return;
     }
-    updateBusiness({
-      name: parsed.data.name,
-      business_type: parsed.data.businessType,
-      opening_date: parsed.data.openingDate,
-    });
-    setStep(2);
+    setSaving(true);
+    try {
+      await bootstrapBusiness({
+        name: parsed.data.name,
+        businessType: parsed.data.businessType,
+        currency: "NGN",
+        openingDate: parsed.data.openingDate,
+      });
+      setStep(2);
+    } catch (err) {
+      toast.error((err as Error).message || "Could not create shop");
+    } finally {
+      setSaving(false);
+    }
   }
 
-  function handleImportCsv() {
+  async function handleImportCsv() {
     if (!csvText.trim()) {
       router.push("/dashboard");
       return;
@@ -52,9 +61,16 @@ export default function OnboardingPage() {
       toast.error(errors[0]);
       return;
     }
-    const count = bulkImportProducts(rows);
-    toast.success(`Imported ${count} products into ${name}!`);
-    router.push("/inventory");
+    setSaving(true);
+    try {
+      const count = await bulkImportProducts(rows);
+      toast.success(`Imported ${count} products into ${name}!`);
+      router.push("/inventory");
+    } catch (err) {
+      toast.error((err as Error).message || "Could not import products");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -119,8 +135,8 @@ export default function OnboardingPage() {
                   />
                 </div>
               </div>
-              <Button type="submit" className="w-full">
-                Continue to Stock Setup
+              <Button type="submit" className="w-full" disabled={saving}>
+                {saving ? "Creating Shop..." : "Continue to Stock Setup"}
               </Button>
             </form>
           ) : (

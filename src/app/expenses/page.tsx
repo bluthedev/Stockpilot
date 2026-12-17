@@ -21,12 +21,15 @@ export default function ExpensesPage() {
   const [expenseDate, setExpenseDate] = useState("");
 
   useEffect(() => {
-    setExpenseDate(new Date().toISOString().slice(0, 10));
+    const raf = requestAnimationFrame(() =>
+      setExpenseDate(new Date().toISOString().slice(0, 10))
+    );
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   const totalExpenses = state.expenses.reduce((s, e) => s + e.amount_kobo, 0);
 
-  function handleAdd(e: React.FormEvent) {
+  async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
     const parsed = expenseSchema.safeParse({
       category,
@@ -38,16 +41,20 @@ export default function ExpensesPage() {
       toast.error(parsed.error.issues[0]?.message || "Invalid expense");
       return;
     }
-    addExpense({
-      category: parsed.data.category,
-      description: parsed.data.description,
-      amountKobo: nairaToKobo(parsed.data.amountNaira),
-      expenseDate: parsed.data.expenseDate,
-    });
-    toast.success("Operating expense recorded");
-    setShowAdd(false);
-    setDescription("");
-    setAmountNaira("");
+    try {
+      await addExpense({
+        category: parsed.data.category,
+        description: parsed.data.description,
+        amountKobo: nairaToKobo(parsed.data.amountNaira),
+        expenseDate: parsed.data.expenseDate,
+      });
+      toast.success("Operating expense recorded");
+      setShowAdd(false);
+      setDescription("");
+      setAmountNaira("");
+    } catch (err) {
+      toast.error((err as Error).message || "Could not record expense");
+    }
   }
 
   return (

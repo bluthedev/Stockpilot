@@ -74,7 +74,7 @@ export default function InventoryPage() {
     [state.products]
   );
 
-  function handleAddProduct(e: React.FormEvent) {
+  async function handleAddProduct(e: React.FormEvent) {
     e.preventDefault();
     const parsed = productSchema.safeParse({
       name,
@@ -90,38 +90,46 @@ export default function InventoryPage() {
       toast.error(parsed.error.issues[0]?.message || "Invalid product details");
       return;
     }
-    addProduct({
-      name: parsed.data.name,
-      sku: parsed.data.sku || null,
-      category_name: parsed.data.categoryName || "General",
-      unit: parsed.data.unit,
-      purchase_cost_kobo: nairaToKobo(parsed.data.purchaseCostNaira),
-      selling_price_kobo: nairaToKobo(parsed.data.sellingPriceNaira),
-      current_quantity: parsed.data.currentQuantity,
-      low_stock_threshold: parsed.data.lowStockThreshold,
-    });
-    toast.success(`${parsed.data.name} added to inventory`);
-    setShowAdd(false);
-    setName("");
-    setSku("");
-    setCostNaira("");
-    setPriceNaira("");
-    setQty("0");
+    try {
+      await addProduct({
+        name: parsed.data.name,
+        sku: parsed.data.sku || null,
+        category_name: parsed.data.categoryName || "General",
+        unit: parsed.data.unit,
+        purchase_cost_kobo: nairaToKobo(parsed.data.purchaseCostNaira),
+        selling_price_kobo: nairaToKobo(parsed.data.sellingPriceNaira),
+        current_quantity: parsed.data.currentQuantity,
+        low_stock_threshold: parsed.data.lowStockThreshold,
+      });
+      toast.success(`${parsed.data.name} added to inventory`);
+      setShowAdd(false);
+      setName("");
+      setSku("");
+      setCostNaira("");
+      setPriceNaira("");
+      setQty("0");
+    } catch (err) {
+      toast.error((err as Error).message || "Could not add product");
+    }
   }
 
-  function handleCsvImport() {
+  async function handleCsvImport() {
     const { rows, errors } = parseProductsCsv(csvText);
     if (errors.length > 0) {
       toast.error(errors[0]);
       return;
     }
-    const count = bulkImportProducts(rows);
-    toast.success(`Imported ${count} products`);
-    setCsvText("");
-    setShowImport(false);
+    try {
+      const count = await bulkImportProducts(rows);
+      toast.success(`Imported ${count} products`);
+      setCsvText("");
+      setShowImport(false);
+    } catch (err) {
+      toast.error((err as Error).message || "Could not import CSV");
+    }
   }
 
-  function handleQuickAdjust(e: React.FormEvent) {
+  async function handleQuickAdjust(e: React.FormEvent) {
     e.preventDefault();
     if (!adjustProduct) return;
     const parsed = stockAdjustmentSchema.safeParse({
@@ -135,7 +143,7 @@ export default function InventoryPage() {
       return;
     }
     try {
-      adjustStock(adjustProduct.id, parsed.data.movementType, parsed.data.quantityDelta, parsed.data.note);
+      await adjustStock(adjustProduct.id, parsed.data.movementType, parsed.data.quantityDelta, parsed.data.note);
       toast.success(`Adjusted ${adjustProduct.name}`);
       setAdjustProduct(null);
       setAdjNote("");
@@ -188,6 +196,10 @@ export default function InventoryPage() {
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-600">Category</label>
                 <Input value={categoryName} onChange={(e) => setCategoryName(e.target.value)} />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600">Unit</label>
+                <Input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="pcs" />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-600">Cost Price (₦) *</label>

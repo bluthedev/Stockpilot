@@ -138,12 +138,16 @@ function SaleReceiptInner() {
     toast.success("Receipt PNG downloaded for WhatsApp sharing!");
   }
 
-  function handleVoid(e: React.FormEvent) {
+  async function handleVoid(e: React.FormEvent) {
     e.preventDefault();
     if (!sale || !voidReason.trim()) return;
-    voidSale(sale.id, voidReason.trim());
-    toast.success("Sale voided and stock restored to ledger");
-    setShowVoidBox(false);
+    try {
+      await voidSale(sale.id, voidReason.trim());
+      toast.success("Sale voided and stock restored to ledger");
+      setShowVoidBox(false);
+    } catch (err) {
+      toast.error((err as Error).message || "Could not void sale");
+    }
   }
 
   const shopInitials = state.business.name

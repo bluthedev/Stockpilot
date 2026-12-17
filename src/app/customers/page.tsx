@@ -25,32 +25,40 @@ export default function CustomersPage() {
 
   const totalReceivable = state.customers.reduce((sum, c) => sum + c.balance_kobo, 0);
 
-  function handleAdd(e: React.FormEvent) {
+  async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
     const parsed = customerSchema.safeParse({ name, phone, dueDate, notes });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0]?.message || "Invalid customer");
       return;
     }
-    addCustomer(parsed.data);
-    toast.success(`${parsed.data.name} added`);
-    setShowAdd(false);
-    setName("");
-    setPhone("");
-    setDueDate("");
-    setNotes("");
+    try {
+      await addCustomer(parsed.data);
+      toast.success(`${parsed.data.name} added`);
+      setShowAdd(false);
+      setName("");
+      setPhone("");
+      setDueDate("");
+      setNotes("");
+    } catch (err) {
+      toast.error((err as Error).message || "Could not add customer");
+    }
   }
 
-  function handleRecordPayment(customerId: string) {
+  async function handleRecordPayment(customerId: string) {
     const kobo = nairaToKobo(payAmount || "0");
     if (kobo <= 0) {
       toast.error("Enter a valid payment amount");
       return;
     }
-    recordCustomerPayment(customerId, kobo);
-    toast.success(`Payment of ${formatNaira(kobo)} recorded`);
-    setPayingId(null);
-    setPayAmount("");
+    try {
+      await recordCustomerPayment(customerId, kobo);
+      toast.success(`Payment of ${formatNaira(kobo)} recorded`);
+      setPayingId(null);
+      setPayAmount("");
+    } catch (err) {
+      toast.error((err as Error).message || "Could not record payment");
+    }
   }
 
   return (

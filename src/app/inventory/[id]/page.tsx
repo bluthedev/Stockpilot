@@ -51,7 +51,7 @@ function ProductDetailInner() {
     );
   }
 
-  function handleAdjust(e: React.FormEvent) {
+  async function handleAdjust(e: React.FormEvent) {
     e.preventDefault();
     const parsed = stockAdjustmentSchema.safeParse({
       productId: product!.id,
@@ -64,7 +64,7 @@ function ProductDetailInner() {
       return;
     }
     try {
-      adjustStock(product!.id, parsed.data.movementType, parsed.data.quantityDelta, parsed.data.note);
+      await adjustStock(product!.id, parsed.data.movementType, parsed.data.quantityDelta, parsed.data.note);
       toast.success("Stock adjusted and recorded in ledger");
       setNote("");
     } catch (err) {
